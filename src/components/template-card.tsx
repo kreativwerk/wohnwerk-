@@ -45,7 +45,7 @@ export async function PropertyTemplates({
   return (
     <Card
       title={t("Vordrucke")}
-      description={t("Mietvertrag und Wohnungsgeberbestätigung als PDF. Wohnwerk füllt nur die Formularfelder aus – am Layout ändert sich nichts.")}
+      description={t("Vordruck der Gemeinde für die Wohnungsgeberbestätigung. Der Mietvertrag ist bei jedem Objekt der digitale Wohnwerk-Vertrag – von einem kombinierten Vordruck wird nur die letzte Seite (Wohnungsgeberbestätigung) verwendet.")}
     >
       {!hatBestaetigung && (
         <div className="mb-5 rounded-xl border border-amber-200/70 bg-amber-50 px-4 py-3 text-[0.875rem] leading-relaxed text-amber-900">

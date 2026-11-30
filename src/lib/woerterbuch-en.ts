@@ -515,6 +515,7 @@ export const WOERTERBUCH_EN: Record<string, string> = {
   "ohne Anrede": "no salutation",
   "Umzug zum": "Move on",
   "Steht als Einzug in der Wohnungsgeberbestätigung.": "Used as the move-in date on the landlord confirmation.",
+  "Vordruck der Gemeinde für die Wohnungsgeberbestätigung. Der Mietvertrag ist bei jedem Objekt der digitale Wohnwerk-Vertrag – von einem kombinierten Vordruck wird nur die letzte Seite (Wohnungsgeberbestätigung) verwendet.": "Municipal form for the landlord confirmation. The tenancy agreement is always the digital Wohnwerk contract – from a combined form only the last page (landlord confirmation) is used.",
   "Hausregeln & Mülltrennung (PDF)": "House rules & waste separation (PDF)",
   "Ein Blatt zum Unterschreiben, Deutsch und in der Sprache des Mieters. Andere Sprache:": "One sheet to sign, in German and the tenant's language. Other language:",
   "Auf der Objektseite unter „Vordrucke“ den Vordruck der Gemeinde hochladen": "Upload the municipality's form under 'Forms' on the property page",

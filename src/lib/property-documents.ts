@@ -7,8 +7,6 @@ import { formatCents } from "./money";
 import {
   type FillValues,
   type PlaceholderKey,
-  appendSignatureSheet,
-  coversContract,
   coversLandlordConfirmation,
   fillTemplate,
   parseFieldMap,
@@ -159,6 +157,9 @@ export async function buildDocumentsFromTemplates(
   const werte = await buildTemplateValues(contract);
 
   for (const template of templates) {
+    // Reiner Vertrags-Vordruck: wird nicht mehr verwendet - als Vertrag gilt
+    // bei jedem Objekt der neue Wohnwerk-Vertrag (siehe unten).
+    if (!coversLandlordConfirmation(template.kind)) continue;
     const map = parseFieldMap(template.fieldMap);
     let pdf: Buffer;
     try {
@@ -168,12 +169,12 @@ export async function buildDocumentsFromTemplates(
       continue;
     }
 
-    // Kombinierter Vordruck (Vertrag vorne, Wohnungsgeberbestaetigung auf der
-    // letzten Seite): Unterschrieben wird digital der Wohnwerk-Vertrag, den
-    // der Mieter auf seiner Seite liest - dessen Text gilt. Der Vertragsteil
-    // des Vordrucks (bei Sankt Michael mit abweichender Kaution) darf deshalb
-    // nie als Vertrag abgelegt werden; vom Vordruck bleibt nur die letzte
-    // Seite als Wohnungsgeberbestaetigung.
+    // Vertraege gibt es bei jedem Objekt nur noch in der neuen Ausfuehrung:
+    // Unterschrieben wird digital der Wohnwerk-Vertrag, den der Mieter auf
+    // seiner Seite liest - dessen Text gilt. Der Vertragsteil eines Vordrucks
+    // (bei Sankt Michael mit abweichender Kaution) wird nie als Vertrag
+    // abgelegt. Vom kombinierten Vordruck bleibt nur die letzte Seite als
+    // Wohnungsgeberbestaetigung.
     if (template.kind === "COMBINED") {
       ergebnis.push({
         kind: "LANDLORD_CONFIRMATION",
@@ -186,43 +187,13 @@ export async function buildDocumentsFromTemplates(
       continue;
     }
 
-    // Sieht der Vordruck kein Feld fuer die Unterschrift vor, kommt der
-    // Nachweis als eigenes Blatt hinterher - er darf nicht verloren gehen.
-    const hatUnterschriftsfeld = Object.values(map).includes("mieter.unterschrift");
-    if (!hatUnterschriftsfeld && contract.signedAt && coversContract(template.kind)) {
-      pdf = await appendSignatureSheet(pdf, {
-        vertragsnummer: contract.contractNumber,
-        mieter: mieterName,
-        unterzeichner: contract.signerName ?? mieterName,
-        signedAt: contract.signedAt,
-        ip: contract.signerIp,
-        userAgent: contract.signerUserAgent,
-        signatureDataUrl: contract.signatureData,
-      });
-    }
-
-    // Ein kombinierter Vordruck traegt beides in einer Datei; er wird deshalb
-    // einmal abgelegt und zaehlt fuer beide Zwecke.
-    const istMietvertrag = coversContract(template.kind);
-    const istBestaetigung = coversLandlordConfirmation(template.kind);
-
-    const bezeichnung = istMietvertrag && istBestaetigung
-      ? `Mietvertrag mit Wohnungsgeberbestätigung ${contract.contractNumber} – ${mieterName}`
-      : istMietvertrag
-        ? `Mietvertrag ${contract.contractNumber} – ${mieterName}`
-        : `Wohnungsgeberbestätigung ${contract.contractNumber} – ${mieterName}`;
-
-    const dateiname = istMietvertrag
-      ? `${contract.contractNumber} ${mieterName}.pdf`
-      : `Wohnungsgeberbestaetigung ${contract.contractNumber} ${mieterName}.pdf`;
-
     ergebnis.push({
       kind: template.kind,
-      title: bezeichnung,
-      fileName: dateiname,
+      title: `Wohnungsgeberbestätigung ${contract.contractNumber} – ${mieterName}`,
+      fileName: `Wohnungsgeberbestaetigung ${contract.contractNumber} ${mieterName}.pdf`,
       pdf,
-      istMietvertrag,
-      istWohnungsgeberbestaetigung: istBestaetigung,
+      istMietvertrag: false,
+      istWohnungsgeberbestaetigung: true,
     });
   }
 
