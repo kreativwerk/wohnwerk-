@@ -15,6 +15,16 @@ import {
 } from "./pdf-template";
 import type { ContractWithRelations } from "./contract";
 import { renderWohnungsgeberbestaetigung, type WohnungsgeberAngaben } from "./wohnungsgeber-pdf";
+import { PDFDocument } from "pdf-lib";
+
+/** Nur die letzte Seite eines (bereits ausgefuellten, flachen) PDFs. */
+async function nurLetzteSeite(pdf: Buffer): Promise<Buffer> {
+  const quelle = await PDFDocument.load(pdf, { ignoreEncryption: true });
+  const ziel = await PDFDocument.create();
+  const [seite] = await ziel.copyPages(quelle, [quelle.getPageCount() - 1]);
+  ziel.addPage(seite);
+  return Buffer.from(await ziel.save());
+}
 
 /**
  * Erzeugt Mietvertrag und Wohnungsgeberbestaetigung aus den Vordrucken des
@@ -155,6 +165,24 @@ export async function buildDocumentsFromTemplates(
       pdf = await fillTemplate(Buffer.from(template.data), map, werte);
     } catch (error) {
       console.error(`[vordruck] ${template.kind} konnte nicht gefüllt werden:`, error);
+      continue;
+    }
+
+    // Kombinierter Vordruck (Vertrag vorne, Wohnungsgeberbestaetigung auf der
+    // letzten Seite): Unterschrieben wird digital der Wohnwerk-Vertrag, den
+    // der Mieter auf seiner Seite liest - dessen Text gilt. Der Vertragsteil
+    // des Vordrucks (bei Sankt Michael mit abweichender Kaution) darf deshalb
+    // nie als Vertrag abgelegt werden; vom Vordruck bleibt nur die letzte
+    // Seite als Wohnungsgeberbestaetigung.
+    if (template.kind === "COMBINED") {
+      ergebnis.push({
+        kind: "LANDLORD_CONFIRMATION",
+        title: `Wohnungsgeberbestätigung ${contract.contractNumber} – ${mieterName}`,
+        fileName: `Wohnungsgeberbestaetigung ${contract.contractNumber} ${mieterName}.pdf`,
+        pdf: await nurLetzteSeite(pdf),
+        istMietvertrag: false,
+        istWohnungsgeberbestaetigung: true,
+      });
       continue;
     }
 
