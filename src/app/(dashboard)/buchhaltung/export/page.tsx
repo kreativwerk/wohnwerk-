@@ -203,6 +203,41 @@ export default async function ExportPage({
           </div>
         </Card>
 
+        <Card
+          title={t("Arbeitszeiten für die Lohnabrechnung")}
+          description={t("Alle Mitarbeiter je Monat: Übersicht und Stundenzettel mit allen Tagen. Arbeitszeit ist Kommen bis Gehen abzüglich Pause.")}
+        >
+          <div className="space-y-2">
+            {[0, -1, -2].map((um) => {
+              const d = new Date();
+              const monat = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + um, 1));
+              const wert = `${monat.getUTCFullYear()}-${String(monat.getUTCMonth() + 1).padStart(2, "0")}`;
+              return (
+                <div key={wert} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-200 px-3 py-2">
+                  <span className="text-sm font-medium text-ink-800">
+                    {MONTHS[monat.getUTCMonth()]} {monat.getUTCFullYear()}
+                  </span>
+                  <span className="flex gap-2">
+                    <a href={`/api/zeit/lohn?monat=${wert}&format=pdf`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">PDF</a>
+                    <a href={`/api/zeit/lohn?monat=${wert}&format=csv`} className="btn btn-secondary btn-sm">CSV</a>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <form action="/api/zeit/lohn" method="get" target="_blank" className="mt-4 flex flex-wrap items-end gap-2 border-t border-ink-200 pt-4">
+            <div>
+              <label htmlFor="lohn-monat">{t("Anderer Monat")}</label>
+              <input id="lohn-monat" name="monat" type="month" required />
+            </div>
+            <select name="format" defaultValue="pdf" aria-label={t("Format")} className="!w-auto">
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+            </select>
+            <button type="submit" className="btn btn-secondary">{t("Herunterladen")}</button>
+          </form>
+        </Card>
+
         <div className="space-y-6">
           <Card title={t("Export in die Ablage")}>
             {drive.ok ? (
