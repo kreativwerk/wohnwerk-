@@ -27,13 +27,21 @@ export const ROLES = {
   /** Bankberater: sieht ausschliesslich die aktiven, unterschriebenen
    *  Mietvertraege unter /bank und kann sie herunterladen - sonst nichts. */
   BANK: "bank",
+  /** Mitarbeiter: sieht ausschliesslich seine Zeiterfassung unter /zeit -
+   *  stempeln und die eigenen Zeiten ansehen, sonst nichts. */
+  MITARBEITER: "mitarbeiter",
 } as const;
 
 export const ROLE_LABEL: Record<string, string> = {
   admin: "Verwaltung",
   steuerberater: "Steuerberater (nur Buchhaltung, nur lesend)",
   bank: "Bank (nur aktive Mietverträge, nur lesend)",
+  mitarbeiter: "Mitarbeiter (nur Zeiterfassung)",
 };
+
+export function istMitarbeiter(user: SessionUser | null): boolean {
+  return user?.role === ROLES.MITARBEITER;
+}
 
 export function istBank(user: SessionUser | null): boolean {
   return user?.role === ROLES.BANK;
@@ -130,13 +138,15 @@ export async function requireUser(): Promise<SessionUser> {
   if (!user) redirect("/login");
   // Der Bank-Zugang hat in der App nichts verloren - nur /bank.
   if (istBank(user)) redirect("/bank");
+  // Mitarbeiter sehen nur ihre Zeiterfassung.
+  if (istMitarbeiter(user)) redirect("/zeit");
   return user;
 }
 
 /** Angemeldet, aber nicht der Bank-Zugang - fuer interne Downloads. */
 export async function getInternerUser(): Promise<SessionUser | null> {
   const user = await getSessionUser();
-  return user && !istBank(user) ? user : null;
+  return user && !istBank(user) && !istMitarbeiter(user) ? user : null;
 }
 
 /** Fuer /bank: Bank-Zugang oder Verwaltung. */
@@ -144,6 +154,15 @@ export async function requireBankUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/bank/anmelden");
   if (!istBank(user) && !isAdmin(user)) redirect("/");
+  return user;
+}
+
+/** Fuer /zeit: Mitarbeiter und Verwaltung - alle anderen dorthin, wo sie hingehoeren. */
+export async function requireZeitUser(): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?weiter=/zeit");
+  if (istBank(user)) redirect("/bank");
+  if (!isAdmin(user) && !istMitarbeiter(user)) redirect("/buchhaltung");
   return user;
 }
 
@@ -167,8 +186,8 @@ export async function requireApiUser(): Promise<SessionUser> {
       headers: { "content-type": "application/json" },
     });
   }
-  // Bank-Zugang: nur ueber /api/bank/…
-  if (istBank(user)) {
+  // Bank-Zugang: nur ueber /api/bank/…, Mitarbeiter: nur /api/zeit/…
+  if (istBank(user) || istMitarbeiter(user)) {
     throw new Response(JSON.stringify({ error: "Keine Berechtigung" }), {
       status: 403,
       headers: { "content-type": "application/json" },

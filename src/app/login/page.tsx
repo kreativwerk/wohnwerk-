@@ -28,7 +28,7 @@ async function signIn(formData: FormData) {
   await createSession(user);
   // Der Bank-Zugang landet immer bei seinen Vertraegen, alle anderen dort,
   // wo sie hinwollten.
-  redirect(user.role === "bank" ? "/bank" : weiter || "/");
+  redirect(user.role === "bank" ? "/bank" : user.role === "mitarbeiter" ? "/zeit" : weiter || "/");
 }
 
 /** Nur Pfade innerhalb der App - keine fremden Adressen als Weiterleitung. */
@@ -44,7 +44,7 @@ export default async function LoginPage({
   const params = await searchParams;
   const weiter = sicheresZiel(params.weiter);
   const angemeldet = await getSessionUser();
-  if (angemeldet) redirect(angemeldet.role === "bank" ? "/bank" : weiter || "/");
+  if (angemeldet) redirect(angemeldet.role === "bank" ? "/bank" : angemeldet.role === "mitarbeiter" ? "/zeit" : weiter || "/");
 
   const [userCount, t] = await Promise.all([
     prisma.user.count().catch(() => -1),

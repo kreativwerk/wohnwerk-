@@ -27,6 +27,7 @@ import { vertragsuebersetzung, vertragsuebersetzungVollstaendig } from "../src/l
 import { faelligAm, feiertageBayern, monateMitZahlungen, nterWerktag, ostersonntag, passtZumVertrag, vertragsMonate, zahlungVerteilen } from "../src/lib/objektmiete";
 import { renderWohnungsgeberbestaetigung } from "../src/lib/wohnungsgeber-pdf";
 import { anredeZeile, codeMail, einladungMail } from "../src/lib/login-mails";
+import { berlinZuDatum, datumZuBerlin, gesetzlichePause, monatsGrenzen, monatVerschieben, nettoMinuten, stundenText, dezimalStunden, csvFeld } from "../src/lib/zeiterfassung";
 import { renderZusatzblaetter } from "../src/lib/zusatzblaetter-pdf";
 import { zusatzTexte } from "../src/lib/zusatzblaetter-texte";
 import { PDFDocument } from "pdf-lib";
@@ -1263,6 +1264,33 @@ async function main() {
     assert.ok(einladungMail({ name: "Axel Geier", anrede: "Herr", link: "l", absender: "W", fuss: "F" }).text.startsWith("Guten Tag Herr Geier,"));
     const c = codeMail({ name: "A", code: "012345", absender: "Wohnwerk", fuss: "Fuss" });
     assert.ok(c.subject.includes("012345") && c.text.includes("012345") && c.html.includes("012345"));
+  });
+
+  await test("Zeiterfassung: Berliner Zeit, Pausen, Summen", () => {
+    // Winterzeit (UTC+1) und Sommerzeit (UTC+2)
+    assert.equal(berlinZuDatum("2026-12-02", "07:30")!.toISOString(), "2026-12-02T06:30:00.000Z");
+    assert.equal(berlinZuDatum("2026-07-01", "07:30")!.toISOString(), "2026-07-01T05:30:00.000Z");
+    assert.deepEqual(datumZuBerlin(new Date("2026-12-02T06:30:00Z")), { tag: "2026-12-02", uhrzeit: "07:30" });
+    assert.deepEqual(datumZuBerlin(new Date("2026-12-31T23:30:00Z")), { tag: "2027-01-01", uhrzeit: "00:30" });
+    // Umstellungstag 29.03.2026: 01:30 noch Winterzeit, 03:30 schon Sommerzeit
+    assert.equal(berlinZuDatum("2026-03-29", "01:30")!.toISOString(), "2026-03-29T00:30:00.000Z");
+    assert.equal(berlinZuDatum("2026-03-29", "03:30")!.toISOString(), "2026-03-29T01:30:00.000Z");
+    assert.equal(berlinZuDatum("2026-13-01", "07:00"), null);
+    assert.equal(berlinZuDatum("2026-12-02", "25:00"), null);
+    const g = monatsGrenzen("2026-12")!;
+    assert.equal(g.von.toISOString(), "2026-11-30T23:00:00.000Z");
+    assert.equal(g.bis.toISOString(), "2026-12-31T23:00:00.000Z");
+    assert.equal(monatVerschieben("2026-12", 1), "2027-01");
+    assert.equal(monatVerschieben("2026-01", -1), "2025-12");
+    assert.equal(gesetzlichePause(6 * 60), 0);
+    assert.equal(gesetzlichePause(6 * 60 + 1), 30);
+    assert.equal(gesetzlichePause(9 * 60 + 1), 45);
+    const b = berlinZuDatum("2026-12-02", "07:00")!;
+    assert.equal(nettoMinuten(b, berlinZuDatum("2026-12-02", "16:00")!, 30), 510);
+    assert.equal(nettoMinuten(b, null, 30), 0);
+    assert.equal(stundenText(510), "8:30");
+    assert.equal(dezimalStunden(510), "8,50");
+    assert.equal(csvFeld('a;b"c'), '"a;b""c"');
   });
 
   console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen\n`);

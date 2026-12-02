@@ -637,6 +637,31 @@ model User {
   createdAt    DateTime  @default(now())
   lastLoginAt  DateTime?
   loginCodes   LoginCode[]
+  zeiten       Zeiteintrag[]
+}
+
+/// Zeiterfassung: ein Arbeitsblock von Kommen bis Gehen. Wird ein Eintrag
+/// nachtraeglich geaendert, bleibt der alte Stand in "vorher" lesbar.
+model Zeiteintrag {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beginn       DateTime
+  /// leer = laeuft noch (eingestempelt)
+  ende         DateTime?
+  pauseMinuten Int       @default(0)
+  notiz        String?
+  /// "stempel" (Kommen/Gehen) oder "nachgetragen" (von der Verwaltung)
+  quelle       String    @default("stempel")
+  erstelltVon  String
+  geaendertVon String?
+  geaendertAm  DateTime?
+  /// alter Stand vor der letzten Aenderung, z. B. "07:30–16:00, Pause 30"
+  vorher       String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId, beginn])
 }
 
 /// Einmal-Code fuer die Anmeldung per E-Mail - gespeichert nur als Hash.

@@ -81,7 +81,13 @@ export async function createUser(formData: FormData) {
   const roleRaw = str(formData, "role");
   // Nur bekannte Rollen; alles Unerwartete wird zur Verwaltungsrolle.
   const role =
-    roleRaw === ROLES.STEUERBERATER ? ROLES.STEUERBERATER : roleRaw === ROLES.BANK ? ROLES.BANK : ROLES.ADMIN;
+    roleRaw === ROLES.STEUERBERATER
+      ? ROLES.STEUERBERATER
+      : roleRaw === ROLES.BANK
+        ? ROLES.BANK
+        : roleRaw === ROLES.MITARBEITER
+          ? ROLES.MITARBEITER
+          : ROLES.ADMIN;
   const back = "/einstellungen";
 
   if (!email || !name || password.length < 10) {

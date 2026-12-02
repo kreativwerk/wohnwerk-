@@ -534,6 +534,11 @@ export default async function SettingsPage({
                         <Badge tone="warning">{t("Bank")}</Badge>
                       </span>
                     )}
+                    {user.role === "mitarbeiter" && (
+                      <span className="ml-2">
+                        <Badge tone="info">{t("Mitarbeiter")}</Badge>
+                      </span>
+                    )}
                     {user.role === "bank" && user.active && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <form action={anredeSetzen} className="flex items-center gap-1">
@@ -634,9 +639,10 @@ export default async function SettingsPage({
                       {t("Steuerberater – nur Buchhaltung, nur lesend")}
                     </option>
                     <option value="bank">{t("Bank – nur aktive Mietverträge ansehen und herunterladen")}</option>
+                    <option value="mitarbeiter">{t("Mitarbeiter – nur Zeiterfassung (stempeln, eigene Zeiten)")}</option>
                   </select>
                   <p className="field-hint">
-                    {t("Ein Steuerberater-Konto sieht Buchungen, Belege, Kontoauszüge und die Exporte. Ändern kann es nichts.")}
+                    {t("Ein Steuerberater-Konto sieht Buchungen, Belege, Kontoauszüge und die Exporte. Ändern kann es nichts.")} {t("Ein Mitarbeiter-Konto sieht nur die Zeiterfassung: stempeln und die eigenen Zeiten. Nachtragen und Ändern macht die Verwaltung unter „Zeiterfassung“.")}
                   </p>
                 </div>
                 <div>

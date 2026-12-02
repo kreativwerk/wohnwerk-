@@ -8,6 +8,7 @@ import {
   Bell,
   Buildings,
   CalendarBlank,
+  Clock,
   CurrencyEur,
   EnvelopeSimple,
   Gear,
@@ -66,7 +67,10 @@ const NAV: Array<{ group: string; items: Array<{ href: string; label: string; ic
   },
   {
     group: "System",
-    items: [{ href: "/einstellungen", label: "Einstellungen", icon: Gear }],
+    items: [
+      { href: "/zeit", label: "Zeiterfassung", icon: Clock },
+      { href: "/einstellungen", label: "Einstellungen", icon: Gear },
+    ],
   },
 ];
 
