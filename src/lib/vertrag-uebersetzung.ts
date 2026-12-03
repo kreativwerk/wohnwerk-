@@ -10,6 +10,7 @@
  */
 
 import type { KautionSprache } from "./mahnung";
+import { betragNormalisieren, KEINE_KAUTION } from "./kaution-klausel";
 
 export type UebersetzteSprache = Exclude<KautionSprache, "de">;
 
@@ -374,6 +375,15 @@ export function istUebersetzteSprache(s: string | null | undefined): s is Uebers
   return Boolean(s && s in ALLE);
 }
 
+/** Absatz 4 ohne Kaution - je Sprache. */
+const KEINE_KAUTION_UE: Record<UebersetzteSprache, string> = {
+  sq: "4. Depozita: Nuk merret depozitë.",
+  bg: "4. Депозит: Не се дължи депозит.",
+  ro: "4. Garanția: Nu se percepe garanție.",
+  hu: "4. Kaució: Kauciót nem számítunk fel.",
+  en: "4. Deposit: No deposit is agreed.",
+};
+
 const gleich = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
 
 export type Vertragsuebersetzung = {
@@ -417,8 +427,16 @@ export function vertragsuebersetzung(sprache: string | null | undefined): Vertra
         .map((zeile) => zeile.trim())
         .filter(Boolean)
         .map((zeile) => {
-          const i = ORIGINAL.bedingungen.findIndex((o) => gleich(o, zeile));
-          return i >= 0 ? x.bedingungen[i] : zeile;
+          if (gleich(zeile, KEINE_KAUTION)) return KEINE_KAUTION_UE[sprache];
+          // Der Kautionsbetrag steht je Vertrag anders da - zum Vergleich
+          // auf den Standard setzen und danach wieder einsetzen.
+          const { normal, betrag } = betragNormalisieren(zeile);
+          const i = ORIGINAL.bedingungen.findIndex((o) => gleich(o, normal));
+          if (i < 0) return zeile;
+          const text = x.bedingungen[i];
+          if (!betrag) return text;
+          const englisch = `€${betrag.replace(/[\s€]/g, "").replace(/\./g, ",").replace(/,(\d{2})$/, ".$1")}`;
+          return text.replace("470,00 €", betrag).replace("€470.00", englisch);
         }),
   };
 }

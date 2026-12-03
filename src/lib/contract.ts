@@ -4,6 +4,7 @@ import { prisma } from "./db";
 import { getSettings } from "./settings";
 import { formatDate } from "./dates";
 import type { ContractData } from "./contract-pdf";
+import { kautionsKlauseln } from "./kaution-klausel";
 
 export type ContractWithRelations = NonNullable<Awaited<ReturnType<typeof loadContract>>>;
 
@@ -48,7 +49,7 @@ export async function buildContractData(
         ? {}
         : {
             intro: settings.contractIntro,
-            clauses: settings.contractClauses,
+            clauses: kautionsKlauseln(settings.contractClauses, stored.depositCents),
             noticePeriod: settings.contractNoticePeriod,
             houseRules: contract.tenancy.bed.room.property.houseRulesUrl
               ? `${settings.contractHouseRules}\n\nHausordnung des Objekts: ${contract.tenancy.bed.room.property.houseRulesUrl}`
@@ -125,7 +126,7 @@ export async function buildContractData(
     reference: tenancy.reference,
 
     intro: settings.contractIntro,
-    clauses: settings.contractClauses,
+    clauses: kautionsKlauseln(settings.contractClauses, tenancy.depositCents),
     houseRules: property.houseRulesUrl
       ? `${settings.contractHouseRules}\n\nHausordnung des Objekts: ${property.houseRulesUrl}`
       : settings.contractHouseRules,

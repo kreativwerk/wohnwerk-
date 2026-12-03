@@ -28,6 +28,7 @@ import { faelligAm, feiertageBayern, monateMitZahlungen, nterWerktag, ostersonnt
 import { renderWohnungsgeberbestaetigung } from "../src/lib/wohnungsgeber-pdf";
 import { anredeZeile, codeMail, einladungMail } from "../src/lib/login-mails";
 import { berlinZuDatum, datumZuBerlin, gesetzlichePause, monatsGrenzen, monatVerschieben, nettoMinuten, stundenText, dezimalStunden, csvFeld } from "../src/lib/zeiterfassung";
+import { euroText, kautionsKlauseln, KEINE_KAUTION } from "../src/lib/kaution-klausel";
 import { renderZusatzblaetter } from "../src/lib/zusatzblaetter-pdf";
 import { zusatzTexte } from "../src/lib/zusatzblaetter-texte";
 import { PDFDocument } from "pdf-lib";
@@ -1291,6 +1292,22 @@ async function main() {
     assert.equal(stundenText(510), "8:30");
     assert.equal(dezimalStunden(510), "8,50");
     assert.equal(csvFeld('a;b"c'), '"a;b""c"');
+  });
+
+  await test("Vertrag: Absatz 4 nennt die vereinbarte Kaution, auch übersetzt", () => {
+    const klauseln = "3. Miete: …\r\n4. Kaution: Die Kaution beträgt 470,00 € und ist vor Bezug zu hinterlegen. Bleibt eine Miete ganz oder teilweise aus, wird die Kaution ausdrücklich mit der offenen Miete verrechnet; der Mieter muss die Kaution danach wieder auf den vollen Betrag auffüllen. Nach ordnungsgemäßer Rückgabe des Schlafplatzes und Ausgleich aller Forderungen wird die restliche Kaution zurückgezahlt.\r\n5. Nutzung: …";
+    assert.equal(euroText(65000), "650,00 €");
+    assert.equal(euroText(120000), "1.200,00 €");
+    const mit650 = kautionsKlauseln(klauseln, 65000);
+    assert.ok(mit650.includes("Die Kaution beträgt 650,00 €") && !mit650.includes("470,00"));
+    assert.ok(mit650.startsWith("3. Miete") && mit650.includes("5. Nutzung"));
+    assert.ok(kautionsKlauseln(klauseln, 0).includes(KEINE_KAUTION));
+    assert.equal(kautionsKlauseln(klauseln, 47000), klauseln);
+    const sq = vertragsuebersetzung("sq")!.bedingungen(mit650);
+    assert.ok(sq[1].startsWith("4. Depozita: Depozita është 650,00 €"), sq[1]);
+    const en = vertragsuebersetzung("en")!.bedingungen(kautionsKlauseln(klauseln, 120000));
+    assert.ok(en[1].startsWith("4. Deposit: The deposit is €1,200.00"), en[1]);
+    assert.equal(vertragsuebersetzung("hu")!.bedingungen(kautionsKlauseln(klauseln, 0))[1], "4. Kaució: Kauciót nem számítunk fel.");
   });
 
   console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen\n`);
