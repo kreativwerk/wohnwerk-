@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 
 import { formatCents } from "./money";
 import { formatDate, formatDateTime } from "./dates";
+import { zahlungsuebersichtZumVertrag } from "./zahlungsseite";
 
 /** Alle Daten, die im Vertrag stehen – bewusst als flacher Snapshot. */
 export type ContractData = {
@@ -470,6 +471,17 @@ export async function renderContractPdf(data: ContractData): Promise<Buffer> {
       { x: MARGIN, y: 28, size: 7.5, font: regular, color: MUTED },
     );
   });
+
+  // Vertragsunterlagen: Die Zahlungsuebersicht (was sofort, was monatlich)
+  // kommt als eigene Seite dazu - ohne Bankverbindung waere sie nutzlos.
+  if (data.bankIban) {
+    try {
+      const zahlungen = await PDFDocument.load(await zahlungsuebersichtZumVertrag(data));
+      for (const seite of await doc.copyPages(zahlungen, zahlungen.getPageIndices())) doc.addPage(seite);
+    } catch (error) {
+      console.error("[contract-pdf] Zahlungsübersicht konnte nicht angehängt werden:", error);
+    }
+  }
 
   return Buffer.from(await doc.save());
 }

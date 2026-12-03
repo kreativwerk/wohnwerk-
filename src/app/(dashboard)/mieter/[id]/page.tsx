@@ -421,6 +421,16 @@ export default async function TenantDetailPage({
                     {t("Hausregeln & Mülltrennung (PDF)")}
                   </a>
                 )}
+                {aktuell.contract && (
+                  <a
+                    href={`/api/vertraege/${aktuell.contract.id}/zahlungen`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    {t("Zahlungsübersicht (PDF)")}
+                  </a>
+                )}
                 <a href="#mietverhaeltnisse" className="btn btn-ghost btn-sm">
                   {t("Ändern")}
                 </a>

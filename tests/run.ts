@@ -30,6 +30,8 @@ import { anredeZeile, codeMail, einladungMail } from "../src/lib/login-mails";
 import { berlinZuDatum, datumZuBerlin, gesetzlichePause, monatsGrenzen, monatVerschieben, nettoMinuten, stundenText, dezimalStunden, csvFeld } from "../src/lib/zeiterfassung";
 import { euroText, kautionsKlauseln, KEINE_KAUTION } from "../src/lib/kaution-klausel";
 import { vertragstexte, INTRO_WOHNUNG, KLAUSEL1_WOHNUNG } from "../src/lib/vertragstext";
+import { zahlungsplan } from "../src/lib/zahlungsplan";
+import { renderZahlungsuebersicht } from "../src/lib/zahlungsuebersicht-pdf";
 import { renderZusatzblaetter } from "../src/lib/zusatzblaetter-pdf";
 import { zusatzTexte } from "../src/lib/zusatzblaetter-texte";
 import { PDFDocument } from "pdf-lib";
@@ -1322,6 +1324,22 @@ async function main() {
     const normal = vertragstexte({ intro: "x", clauses: klauseln, depositCents: 47000 });
     assert.equal(normal.clauses, klauseln);
     assert.equal(normal.intro, "x");
+  });
+
+  await test("Zahlungsübersicht: sofort und monatlich", async () => {
+    const p = zahlungsplan({ startDate: new Date("2026-12-16T00:00:00Z"), endDate: new Date("2027-01-31T00:00:00Z"), monthlyRentCents: 65000, depositCents: 65000, billingDay: 1 });
+    assert.equal(p.sofortTitel, "bis zum Einzug am 16.12.2026");
+    assert.deepEqual(p.posten.map((x) => x.betragCents), [65000, 34672]);
+    assert.equal(p.posten[1].text, "Miete Dezember 2026 (anteilig)");
+    assert.equal(p.laufend?.titel, "ab 1. Januar 2027");
+    assert.ok(p.laufend?.text.includes("Mietende 31.01.2027"));
+    const voll = zahlungsplan({ startDate: new Date("2027-01-01T00:00:00Z"), endDate: null, monthlyRentCents: 47000, depositCents: 0, billingDay: 1 });
+    assert.deepEqual(voll.posten.map((x) => [x.text, x.betragCents]), [["Miete Januar 2027", 47000]]);
+    assert.equal(voll.laufend?.titel, "ab 1. Februar 2027");
+    const kurz = zahlungsplan({ startDate: new Date("2026-12-16T00:00:00Z"), endDate: new Date("2026-12-31T00:00:00Z"), monthlyRentCents: 47000, depositCents: 47000, billingDay: 1 });
+    assert.equal(kurz.laufend, null);
+    const pdf = await renderZahlungsuebersicht({ mieter: "A", vertragsnummer: "MV", objekt: "O", sofort: { titel: p.sofortTitel, posten: p.posten }, laufend: p.laufend, bank: { empfaenger: "W", iban: "DE00" }, verwendungszweck: "WW-1" });
+    assert.equal((await PDFDocument.load(pdf)).getPageCount(), 1);
   });
 
   console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen\n`);

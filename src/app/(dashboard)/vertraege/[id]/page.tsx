@@ -236,6 +236,14 @@ export default async function ContractDetailPage({
               >
                 {t("Hausregeln & Mülltrennung (PDF)")}
               </a>
+              <a
+                href={`/api/vertraege/${contract.id}/zahlungen`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary w-full"
+              >
+                {t("Zahlungsübersicht (PDF)")}
+              </a>
               <p className="field-hint">
                 {t("Ein Blatt zum Unterschreiben, Deutsch und in der Sprache des Mieters. Andere Sprache:")}{" "}
                 {sprachenListe.map(([s, name], i) => (

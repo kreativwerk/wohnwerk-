@@ -22,8 +22,8 @@ export type Zahlungsuebersicht = {
   objekt: string;
   /** Einmalig faellig, z. B. "bis zum Einzug am 16.12.2026" */
   sofort: { titel: string; posten: ZahlungsPosten[] };
-  /** Danach monatlich */
-  laufend: { titel: string; betragCents: number; text: string };
+  /** Danach monatlich - fehlt, wenn das Mietverhaeltnis im Einzugsmonat endet */
+  laufend: { titel: string; betragCents: number; text: string } | null;
   bank: { empfaenger: string; iban: string; bic?: string; bank?: string };
   verwendungszweck: string;
 };
@@ -83,15 +83,32 @@ export async function renderZahlungsuebersicht(z: Zahlungsuebersicht): Promise<B
   y = oben1 - hoehe1 - 16;
 
   // 2. Danach monatlich
-  const hoehe2 = 62;
-  seite.drawRectangle({ x: RAND, y: y - hoehe2, width: innen, height: hoehe2, color: FLAECHE });
-  seite.drawRectangle({ x: RAND, y: y - hoehe2, width: 5, height: hoehe2, color: GRUEN });
-  y -= 12;
-  text(`2.  Danach jeden Monat – ${z.laufend.titel}`, RAND + 16, 12, fett, GRUEN);
-  y -= 24;
-  text(z.laufend.text, RAND + 16, 10.5);
-  rechts(euroText(z.laufend.betragCents), 13, fett, GRUEN);
-  y -= 50;
+  if (z.laufend) {
+    // Text umbrechen, damit er nie in den Betrag rechts laeuft.
+    const zeilen: string[] = [];
+    let zeile = "";
+    for (const wort of z.laufend.text.split(" ")) {
+      const probe = zeile ? `${zeile} ${wort}` : wort;
+      if (normal.widthOfTextAtSize(probe, 10.5) > innen - 130 && zeile) {
+        zeilen.push(zeile);
+        zeile = wort;
+      } else zeile = probe;
+    }
+    zeilen.push(zeile);
+    const hoehe2 = 48 + zeilen.length * 14;
+    const oben2 = y;
+    seite.drawRectangle({ x: RAND, y: y - hoehe2, width: innen, height: hoehe2, color: FLAECHE });
+    seite.drawRectangle({ x: RAND, y: y - hoehe2, width: 5, height: hoehe2, color: GRUEN });
+    y -= 12;
+    text(`2.  Danach jeden Monat – ${z.laufend.titel}`, RAND + 16, 12, fett, GRUEN);
+    y -= 24;
+    rechts(euroText(z.laufend.betragCents), 13, fett, GRUEN);
+    for (const zl of zeilen) {
+      text(zl, RAND + 16, 10.5);
+      y -= 14;
+    }
+    y = oben2 - hoehe2 - 22;
+  }
 
   // Bankverbindung
   text("Bitte überweisen an", RAND, 12, fett, GRUEN);

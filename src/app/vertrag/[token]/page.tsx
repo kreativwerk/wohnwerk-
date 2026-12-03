@@ -191,6 +191,9 @@ export default async function PublicContractPage({
           <a href={`/api/vertrag/${token}/zusatzblaetter?sprache=${sprache}`} className="btn btn-secondary no-print mt-3 w-full sm:ml-2 sm:w-auto" target="_blank" rel="noreferrer">
             {v("pdfZusatz")}
           </a>
+          <a href={`/api/vertrag/${token}/zahlungen`} className="btn btn-secondary no-print mt-3 w-full sm:ml-2 sm:w-auto" target="_blank" rel="noreferrer">
+            {v("pdfZahlungen")}
+          </a>
         </div>
       ) : expired ? (
         <div className="mb-6">

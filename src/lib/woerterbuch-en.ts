@@ -526,6 +526,7 @@ export const WOERTERBUCH_EN: Record<string, string> = {
   "Wohnung": "Flat",
   "ganze Wohnung zur alleinigen Nutzung": "entire flat for exclusive use",
   "Ganze Wohnung – wird als Ganzes an einen Mieter vermietet (Vertrag ohne Schlafplatz)": "Entire flat – let as a whole to one tenant (contract without sleeping place)",
+  "Zahlungsübersicht (PDF)": "Payment overview (PDF)",
   "Hausregeln & Mülltrennung (PDF)": "House rules & waste separation (PDF)",
   "Ein Blatt zum Unterschreiben, Deutsch und in der Sprache des Mieters. Andere Sprache:": "One sheet to sign, in German and the tenant's language. Other language:",
   "Auf der Objektseite unter „Vordrucke“ den Vordruck der Gemeinde hochladen": "Upload the municipality's form under 'Forms' on the property page",

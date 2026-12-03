@@ -85,7 +85,8 @@ type Schluessel =
   | "hinweisHausregeln"
   | "hinweisWgb"
   | "pdfWgb"
-  | "pdfZusatz";
+  | "pdfZusatz"
+  | "pdfZahlungen";
 
 type Woerter = Record<Schluessel, string>;
 
@@ -150,6 +151,7 @@ const DE: Woerter = {
   hinweisWgb: "Die Wohnungsgeberbestätigung für die Anmeldung bekommen Sie direkt nach der Unterschrift hier zum Herunterladen.",
   pdfWgb: "Wohnungsgeberbestätigung herunterladen",
   pdfZusatz: "Hausregeln & Mülltrennung (PDF)",
+  pdfZahlungen: "Zahlungsübersicht (PDF)",
 };
 
 const SQ: Woerter = {
@@ -213,6 +215,7 @@ const SQ: Woerter = {
   hinweisWgb: "Vërtetimin e strehuesit (Wohnungsgeberbestätigung) për regjistrim e merr këtu menjëherë pas nënshkrimit.",
   pdfWgb: "Shkarko vërtetimin e strehuesit",
   pdfZusatz: "Rregullat e shtëpisë & ndarja e mbeturinave (PDF)",
+  pdfZahlungen: "Pagesat – përmbledhje (PDF)",
 };
 
 const BG: Woerter = {
@@ -276,6 +279,7 @@ const BG: Woerter = {
   hinweisWgb: "Удостоверението от наемодателя (Wohnungsgeberbestätigung) за регистрацията получаваш тук веднага след подписа.",
   pdfWgb: "Изтегли удостоверението от наемодателя",
   pdfZusatz: "Правила на дома и разделяне на отпадъците (PDF)",
+  pdfZahlungen: "Преглед на плащанията (PDF)",
 };
 
 const RO: Woerter = {
@@ -339,6 +343,7 @@ const RO: Woerter = {
   hinweisWgb: "Confirmarea proprietarului (Wohnungsgeberbestätigung) pentru înregistrare o primești aici imediat după semnare.",
   pdfWgb: "Descarcă confirmarea proprietarului",
   pdfZusatz: "Regulile casei și colectarea deșeurilor (PDF)",
+  pdfZahlungen: "Prezentarea plăților (PDF)",
 };
 
 const HU: Woerter = {
@@ -402,6 +407,7 @@ const HU: Woerter = {
   hinweisWgb: "A bejelentkezéshez szükséges szállásadói igazolást (Wohnungsgeberbestätigung) az aláírás után azonnal letöltheted itt.",
   pdfWgb: "Szállásadói igazolás letöltése",
   pdfZusatz: "Házirend és szelektív gyűjtés (PDF)",
+  pdfZahlungen: "Fizetési áttekintés (PDF)",
 };
 
 const EN: Woerter = {
@@ -465,6 +471,7 @@ const EN: Woerter = {
   hinweisWgb: "You can download the landlord confirmation (Wohnungsgeberbestätigung) for your registration here right after signing.",
   pdfWgb: "Download landlord confirmation",
   pdfZusatz: "House rules & waste separation (PDF)",
+  pdfZahlungen: "Payment overview (PDF)",
 };
 
 const ALLE: Record<KautionSprache, Woerter> = { de: DE, sq: SQ, bg: BG, ro: RO, hu: HU, en: EN };
