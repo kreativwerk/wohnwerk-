@@ -212,7 +212,10 @@ const STOCKWERK: Record<string, string> = {
 export function stockwerkAusgeschrieben(kurz: string | null | undefined): string {
   const roh = (kurz ?? "").trim();
   if (!roh) return "";
-  return roh.replace(/\b(KG|UG|EG|OG|DG)\b/g, (k) => STOCKWERK[k] ?? k);
+  // "1 OG" / "1.OG" -> "1. Obergeschoss"
+  return roh
+    .replace(/(\d+)\.?\s*(OG|UG)\b/g, (_, n: string, k: string) => `${n}. ${STOCKWERK[k]}`)
+    .replace(/\b(KG|UG|EG|OG|DG)\b/g, (k) => STOCKWERK[k] ?? k);
 }
 
 /** Lage fuer die Meldebehoerde: Stockwerk und Zimmer, ohne Doppelungen und ohne Bettnummer. */
