@@ -93,9 +93,15 @@ export async function ContractView({ data, sprache }: { data: ContractData; spra
             label={t("Anschrift")}
             value={address(data.propertyStreet, data.propertyZip, data.propertyCity)}
           />
-          <Row label={t("Zimmer")} value={data.roomName} />
-          {/* Der Schlafplatz wird vor Ort festgelegt und kann sich aendern. */}
-          <Row label={t("Schlafplatz")} value={t("wird vor Ort zugewiesen")} />
+          {data.ganzeWohnung ? (
+            <Row label={t("Wohnung")} value={`${data.roomName} – ${t("ganze Wohnung zur alleinigen Nutzung")}`} />
+          ) : (
+            <>
+              <Row label={t("Zimmer")} value={data.roomName} />
+              {/* Der Schlafplatz wird vor Ort festgelegt und kann sich aendern. */}
+              <Row label={t("Schlafplatz")} value={t("wird vor Ort zugewiesen")} />
+            </>
+          )}
         </dl>
         <p className="mt-3 text-sm leading-relaxed text-ink-700">{ue ? ue.intro(data.intro) : data.intro}</p>
       </Section>

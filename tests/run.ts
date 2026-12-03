@@ -29,6 +29,7 @@ import { renderWohnungsgeberbestaetigung } from "../src/lib/wohnungsgeber-pdf";
 import { anredeZeile, codeMail, einladungMail } from "../src/lib/login-mails";
 import { berlinZuDatum, datumZuBerlin, gesetzlichePause, monatsGrenzen, monatVerschieben, nettoMinuten, stundenText, dezimalStunden, csvFeld } from "../src/lib/zeiterfassung";
 import { euroText, kautionsKlauseln, KEINE_KAUTION } from "../src/lib/kaution-klausel";
+import { vertragstexte, INTRO_WOHNUNG, KLAUSEL1_WOHNUNG } from "../src/lib/vertragstext";
 import { renderZusatzblaetter } from "../src/lib/zusatzblaetter-pdf";
 import { zusatzTexte } from "../src/lib/zusatzblaetter-texte";
 import { PDFDocument } from "pdf-lib";
@@ -1308,6 +1309,19 @@ async function main() {
     const en = vertragsuebersetzung("en")!.bedingungen(kautionsKlauseln(klauseln, 120000));
     assert.ok(en[1].startsWith("4. Deposit: The deposit is €1,200.00"), en[1]);
     assert.equal(vertragsuebersetzung("hu")!.bedingungen(kautionsKlauseln(klauseln, 0))[1], "4. Kaució: Kauciót nem számítunk fel.");
+  });
+
+  await test("Vertrag: ganze Wohnung und Befristung", () => {
+    const klauseln = "1. Mietgegenstand: Überlassen wird der oben bezeichnete Schlafplatz im genannten Zimmer zur alleinigen Nutzung.\r\n4. Kaution: Die Kaution beträgt 470,00 € und ist … Rückgabe des Schlafplatzes …\r\n7. Rückgabe: Der Schlafplatz ist zum Vertragsende besenrein und geräumt zurückzugeben.\r\n10. Schlussbestimmungen: …";
+    const v = vertragstexte({ intro: "x", clauses: klauseln, depositCents: 65000, ganzeWohnung: true, endDate: new Date("2027-01-31T00:00:00Z") });
+    assert.equal(v.intro, INTRO_WOHNUNG);
+    assert.ok(v.clauses.startsWith(KLAUSEL1_WOHNUNG));
+    assert.ok(!v.clauses.includes("Schlafplatz"), v.clauses);
+    assert.ok(v.clauses.includes("650,00 €") && v.clauses.includes("Rückgabe der Wohnung") && v.clauses.includes("Die Wohnung ist zum Vertragsende"));
+    assert.ok(v.clauses.includes("11. Befristung und Verlängerung: Das Mietverhältnis ist bis zum 31.01.2027 befristet."));
+    const normal = vertragstexte({ intro: "x", clauses: klauseln, depositCents: 47000 });
+    assert.equal(normal.clauses, klauseln);
+    assert.equal(normal.intro, "x");
   });
 
   console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen\n`);

@@ -351,6 +351,10 @@ export default async function PropertyDetailPage({
                                 <label htmlFor={`room-notes-${room.id}`}>{t("Notiz")}</label>
                                 <input id={`room-notes-${room.id}`} name="notes" defaultValue={room.notes ?? ""} />
                               </div>
+                              <label className="col-span-2 flex items-start gap-2 text-sm font-normal">
+                                <input type="checkbox" name="ganzeWohnung" defaultChecked={room.ganzeWohnung} className="mt-0.5 !w-auto" />
+                                <span>{t("Ganze Wohnung – wird als Ganzes an einen Mieter vermietet (Vertrag ohne Schlafplatz)")}</span>
+                              </label>
                               <div className="col-span-2 pt-1">
                                 <button type="submit" className="btn btn-primary btn-sm">
                                   {t("Zimmer speichern")}

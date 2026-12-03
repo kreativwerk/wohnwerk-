@@ -247,6 +247,7 @@ export async function updateRoom(formData: FormData) {
       sizeSqm: float(formData, "sizeSqm"),
       notes: optionalStr(formData, "notes"),
       defaultBedRentCents: cents(formData, "defaultBedRentCents", STANDARD_BETTMIETE_CENTS),
+      ganzeWohnung: formData.get("ganzeWohnung") === "on",
     },
   });
 

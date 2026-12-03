@@ -113,8 +113,12 @@ export async function uebersetzungAnhaengen(pdf: Buffer, data: ContractData, spr
   streifen = 0;
   zeile(b("Objekt"), data.propertyName);
   zeile(b("Anschrift"), adresse(data.propertyStreet, [data.propertyZip, data.propertyCity].filter(Boolean).join(" ")));
-  zeile(b("Zimmer"), data.roomName);
-  zeile(b("Schlafplatz"), b("wird vor Ort zugewiesen"));
+  if (data.ganzeWohnung) {
+    zeile(b("Wohnung"), `${data.roomName} – ${b("ganze Wohnung zur alleinigen Nutzung")}`);
+  } else {
+    zeile(b("Zimmer"), data.roomName);
+    zeile(b("Schlafplatz"), b("wird vor Ort zugewiesen"));
+  }
   y -= 4;
   text(ue.intro(data.intro));
 

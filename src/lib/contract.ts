@@ -4,7 +4,7 @@ import { prisma } from "./db";
 import { getSettings } from "./settings";
 import { formatDate } from "./dates";
 import type { ContractData } from "./contract-pdf";
-import { kautionsKlauseln } from "./kaution-klausel";
+import { vertragstexte } from "./vertragstext";
 
 export type ContractWithRelations = NonNullable<Awaited<ReturnType<typeof loadContract>>>;
 
@@ -48,8 +48,14 @@ export async function buildContractData(
       const texte = contract.signedAt
         ? {}
         : {
-            intro: settings.contractIntro,
-            clauses: kautionsKlauseln(settings.contractClauses, stored.depositCents),
+            ...vertragstexte({
+              intro: settings.contractIntro,
+              clauses: settings.contractClauses,
+              depositCents: stored.depositCents,
+              ganzeWohnung: contract.tenancy.bed.room.ganzeWohnung,
+              endDate: stored.endDate ? new Date(stored.endDate) : null,
+            }),
+            ganzeWohnung: contract.tenancy.bed.room.ganzeWohnung,
             noticePeriod: settings.contractNoticePeriod,
             houseRules: contract.tenancy.bed.room.property.houseRulesUrl
               ? `${settings.contractHouseRules}\n\nHausordnung des Objekts: ${contract.tenancy.bed.room.property.houseRulesUrl}`
@@ -125,8 +131,14 @@ export async function buildContractData(
     billingDay: tenancy.billingDay,
     reference: tenancy.reference,
 
-    intro: settings.contractIntro,
-    clauses: kautionsKlauseln(settings.contractClauses, tenancy.depositCents),
+    ...vertragstexte({
+      intro: settings.contractIntro,
+      clauses: settings.contractClauses,
+      depositCents: tenancy.depositCents,
+      ganzeWohnung: room.ganzeWohnung,
+      endDate: tenancy.endDate,
+    }),
+    ganzeWohnung: room.ganzeWohnung,
     houseRules: property.houseRulesUrl
       ? `${settings.contractHouseRules}\n\nHausordnung des Objekts: ${property.houseRulesUrl}`
       : settings.contractHouseRules,

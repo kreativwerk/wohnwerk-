@@ -42,6 +42,8 @@ export type ContractData = {
   propertyCity: string;
   roomName: string;
   bedLabel: string;
+  /** Ganze Wohnung statt Schlafplatz im Zimmer */
+  ganzeWohnung?: boolean;
 
   startDate: Date;
   endDate: Date | null;
@@ -308,9 +310,13 @@ export async function renderContractPdf(data: ContractData): Promise<Buffer> {
   layout.heading("2. Mietgegenstand");
   layout.row("Objekt", data.propertyName);
   layout.row("Anschrift", fullAddress(data.propertyStreet, data.propertyZip, data.propertyCity));
-  layout.row("Zimmer", data.roomName);
-  // Der Schlafplatz wird vor Ort festgelegt und kann sich aendern.
-  layout.row("Schlafplatz", "wird vor Ort zugewiesen");
+  if (data.ganzeWohnung) {
+    layout.row("Wohnung", `${data.roomName} – ganze Wohnung zur alleinigen Nutzung`);
+  } else {
+    layout.row("Zimmer", data.roomName);
+    // Der Schlafplatz wird vor Ort festgelegt und kann sich aendern.
+    layout.row("Schlafplatz", "wird vor Ort zugewiesen");
+  }
   layout.space(4);
   layout.text(data.intro, { size: 9.5 });
 

@@ -171,6 +171,9 @@ model Room {
   // Vorgabewert fuer neue Betten in diesem Zimmer
   defaultBedRentCents Int @default(47000)
 
+  /// Ganze Wohnung, die als Ganzes an einen Mieter geht - Vertrag ohne Schlafplatz
+  ganzeWohnung Boolean @default(false)
+
   sortOrder Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
