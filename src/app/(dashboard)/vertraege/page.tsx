@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { VertragHochladen } from "@/components/vertrag-hochladen";
+import { VertraegeZip } from "@/components/vertraege-zip";
+import { vertragsExportStand } from "@/lib/vertrags-export";
 import { createContractForTenancy, endContract } from "@/app/actions/contracts";
 import {
   Alert,
@@ -122,6 +124,16 @@ export default async function ContractsPage({
   const vertragsPdf = (contract: (typeof contracts)[number]) =>
     contract.pdfUrl ?? contract.documents.find((d) => d.driveUrl)?.driveUrl ?? null;
 
+  // Alle laufenden, unterschriebenen Vertraege als eine ZIP - wie in der Bank-Ansicht.
+  const aktiveVertraege = (await vertragsExportStand(new Date())).aktiv
+    .filter((z) => z.contractId && z.pdf)
+    .sort((a, b) => a.mieter.localeCompare(b.mieter, "de"));
+  const zipDateien = aktiveVertraege.map((v) => ({
+    url: `/api/bank/vertrag/${v.contractId}`,
+    zipPfad: `Mietvertraege/${v.mieter.replace(/[\\/:*?"<>|]+/g, "-")}${aktiveVertraege.filter((x) => x.mieter === v.mieter).length > 1 ? ` (${v.contractId!.slice(-4)})` : ""}.pdf`,
+  }));
+  const heuteIso = new Date().toISOString().slice(0, 10);
+
   return (
     <>
       <PageHeader
@@ -129,6 +141,12 @@ export default async function ContractsPage({
         description={t("Vom Entwurf über den Versand bis zur Unterschrift.")}
         actions={
           <>
+            <VertraegeZip
+              klein
+              dateien={zipDateien}
+              dateiname={`Wohnwerk-aktive-Mietvertraege-${heuteIso}.zip`}
+              beschriftung={t("Aktive Verträge als ZIP ({anzahl})", { anzahl: zipDateien.length })}
+            />
             <Link href="/bank" className="btn btn-secondary">
               {t("Bank-Ansicht")}
             </Link>
