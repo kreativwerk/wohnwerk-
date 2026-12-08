@@ -235,6 +235,15 @@ export default async function MietenZahlenPage({
                       )}
                     </p>
                     {v.notizen && <p className="mt-1 text-xs text-ink-500">{v.notizen}</p>}
+                    {v.verrechnungen.map((r) => (
+                      <p key={r.id} className="mt-1 text-xs text-emerald-800">
+                        {t("Verrechnet {monat}: {betrag} – {grund}", {
+                          monat: `${String(r.monat).padStart(2, "0")}/${r.jahr}`,
+                          betrag: geld(r.betragCents),
+                          grund: r.grund,
+                        })}
+                      </p>
+                    ))}
                   </div>
                   {zeile.naechsteOffen && (
                     <p className="text-right text-xs text-ink-600">

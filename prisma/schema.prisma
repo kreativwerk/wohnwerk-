@@ -127,9 +127,25 @@ model Objektmiete {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property      Property                 @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  verrechnungen ObjektmieteVerrechnung[]
 
   @@index([propertyId])
+}
+
+/// Mit der Miete verrechneter Betrag (z. B. vom Vermieter uebernommene
+/// Reparaturrechnung) - zaehlt beim Abgleich wie eine Zahlung fuer den Monat.
+model ObjektmieteVerrechnung {
+  id            String      @id @default(cuid())
+  objektmieteId String
+  objektmiete   Objektmiete @relation(fields: [objektmieteId], references: [id], onDelete: Cascade)
+  jahr          Int
+  monat         Int
+  betragCents   Int
+  grund         String
+  createdAt     DateTime    @default(now())
+
+  @@index([objektmieteId])
 }
 
 model PropertyTemplate {

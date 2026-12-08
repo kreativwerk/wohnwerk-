@@ -25,7 +25,10 @@ export async function objektmietenStand(heute: Date) {
   const bis = new Date(Date.UTC(heute.getUTCFullYear(), heute.getUTCMonth() + MONATE_VORAUS + 1, 0));
 
   const vertraege = await prisma.objektmiete.findMany({
-    include: { property: { select: { id: true, name: true, street: true, city: true } } },
+    include: {
+      property: { select: { id: true, name: true, street: true, city: true } },
+      verrechnungen: { orderBy: [{ jahr: "asc" }, { monat: "asc" }] },
+    },
     orderBy: [{ property: { name: "asc" } }, { bezeichnung: "asc" }],
   });
 
@@ -51,6 +54,21 @@ export async function objektmietenStand(heute: Date) {
       const liste = zahlungenJeVertrag.get(vertrag.id) ?? [];
       liste.push({ id: tx.id, datum: tx.bookingDate, betragCents, zweck: tx.purpose });
       zahlungenJeVertrag.set(vertrag.id, liste);
+    }
+  }
+
+  // Verrechnungen (z. B. vom Vermieter uebernommene Rechnung) zaehlen wie
+  // eine Zahlung fuer den genannten Monat.
+  for (const v of vertraege) {
+    for (const r of v.verrechnungen) {
+      const liste = zahlungenJeVertrag.get(v.id) ?? [];
+      liste.push({
+        id: `verrechnung-${r.id}`,
+        datum: new Date(Date.UTC(r.jahr, r.monat - 1, 1)),
+        betragCents: r.betragCents,
+        zweck: `Verrechnung ${String(r.monat).padStart(2, "0")}/${r.jahr}: ${r.grund}`,
+      });
+      zahlungenJeVertrag.set(v.id, liste);
     }
   }
 
